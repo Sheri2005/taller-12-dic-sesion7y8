@@ -1,0 +1,210 @@
+@api = http://localhost:4000/api
+
+### 1. Error de validación en Query (400)
+GET {{api}}/fotos?limit=999
+
+### 2. Crear foto válida (201 Created)
+POST {{api}}/fotos
+Content-Type: application/json
+
+{
+  "titulo": "Cerro Santa Ana",
+  "calificacion": 4.8,
+  "ruta": "https://picsum.photos/id/1/600/400",
+  "albumId": 2,
+  "etiquetas": ["Ciudad", "faro"]
+}
+
+### 3. Error de validación en Body + campo prohibido (400)
+POST {{api}}/fotos
+Content-Type: application/json
+
+{
+  "titulo": "",
+  "calificacion": 9,
+  "ruta": "no-url",
+  "hack": 1
+}
+
+### 4. Error de clave foránea traducido (400)
+POST {{api}}/fotos
+Content-Type: application/json
+
+{
+  "titulo": "Foto inválida",
+  "calificacion": 4,
+  "ruta": "https://picsum.photos/id/2/600/400",
+  "albumId": 99
+}
+
+### 5. Actualizar parcialmente (200 OK)
+PATCH {{api}}/fotos/21
+Content-Type: application/json
+
+{
+  "calificacion": 2.5
+}
+
+### 6. Eliminar foto (204 No Content)
+DELETE {{api}}/fotos/21
+
+### 7. Crear álbum válido (201 Created)
+POST {{api}}/albumes
+Content-Type: application/json
+
+{
+  "nombre": "Galápagos",
+  "descripcion": "Viaje a las islas"
+}
+
+### 8. Error nombre duplicado (409 Conflict)
+POST {{api}}/albumes
+Content-Type: application/json
+
+{
+  "nombre": "Galápagos"
+}
+
+### 9. Error validación con mensaje en español (400 Bad Request)
+POST {{api}}/albumes
+Content-Type: application/json
+
+{
+  "nombre": ""
+}
+
+### 10. Actualizar álbum (200 OK)
+PATCH {{api}}/albumes/4
+Content-Type: application/json
+
+{
+  "descripcion": "Expedición a Galápagos"
+}
+
+### 11. Eliminar álbum (204 No Content)
+DELETE {{api}}/albumes/4
+
+### 12. Crear foto sin token (401 Unauthorized)
+POST {{api}}/fotos
+Content-Type: application/json
+
+{
+  "titulo": "Sin permiso",
+  "calificacion": 4,
+  "ruta": "https://picsum.photos/id/10/600/400"
+}
+
+### 13. Registrar usuario normal (201 Created)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Ana",
+  "email": "ana@uees.edu.ec",
+  "password": "Secreta123"
+}
+
+### 14. Registrar correo duplicado (409 Conflict)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Ana",
+  "email": "ana@uees.edu.ec",
+  "password": "Secreta123"
+}
+
+### 15. Login de Ana (200 OK) -> copia su access_token abajo
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ana@uees.edu.ec",
+  "password": "Secreta123"
+}
+
+### 16. Login de Admin (200 OK) -> copia su access_token abajo
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@album.com",
+  "password": "Admin12345"
+}
+
+###
+
+@tokenAna = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoiYW5hQHVlZXMuZWR1LmVjIiwicm9sIjoidXN1YXJpbyIsImlhdCI6MTc5NjM0MzQyOSwiZXhwIjoxNzk2MzQ3MDI5fQ.dieMUiD6buZK6R8fauodDpwA6npsELNjDffAxmSoGyw
+@tokenAdmin = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoiYW5hQHVlZXMuZWR1LmVjIiwicm9sIjoidXN1YXJpbyIsImlhdCI6MTc5NjM0MzQ3OCwiZXhwIjoxNzk2MzQ3MDc4fQ.Db-j_wcF_8yx_ICEO6Y02_354vaT1XWOuMJmo_ljO9U
+
+### 17. Ver perfil con token de Ana (200 OK)
+GET {{api}}/auth/perfil
+Authorization: Bearer {{tokenAna}}
+
+### 18. Eliminar foto con token de Ana (403 Forbidden)
+DELETE {{api}}/fotos/1
+Authorization: Bearer {{tokenAna}}
+
+### 19. Eliminar foto con token de Admin (204 No Content)
+DELETE {{api}}/fotos/1
+Authorization: Bearer {{tokenAdmin}}
+
+### 20. Crear foto como Ana (201 Created - incluye autor)
+POST {{api}}/fotos
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{
+  "titulo": "Atardecer en el Malecón",
+  "calificacion": 4.9,
+  "ruta": "https://picsum.photos/id/55/600/400",
+  "albumId": 2
+}
+
+### 21. Registrar segundo usuario (Luis)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Luis",
+  "email": "luis@uees.edu.ec",
+  "password": "Secreta123"
+}
+
+### 22. Login de Luis -> copia su token abajo
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "luis@uees.edu.ec",
+  "password": "Secreta123"
+}
+###
+@tokenLuis = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibHVpc0B1ZWVzLmVkdS5lYyIsInJvbCI6InVzdWFyaW8iLCJpYXQiOjE3OTYzNDM3MDUsImV4cCI6MTc5NjM0NzMwNX0.vF_JGvuifeCfNZT833iTQPmyO7YIozf_1PDlLaSHKVE
+
+### 23. Luis intenta editar la foto de Ana (403 Forbidden)
+PATCH {{api}}/fotos/21
+Authorization: Bearer {{tokenLuis}}
+Content-Type: application/json
+
+{
+  "titulo": "Editado por otro"
+}
+
+### 24. Ana edita su propia foto (200 OK)
+PATCH {{api}}/fotos/21
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{
+  "titulo": "Atardecer actualizado por Ana"
+}
+
+### 25. Admin edita la foto de Ana (200 OK)
+PATCH {{api}}/fotos/21
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "calificacion": 5
+}
