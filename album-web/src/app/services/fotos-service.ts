@@ -22,6 +22,10 @@ export class FotosService {
     return this.http.post<Foto>(this.url, foto);
   }
 
+  actualizarCalificacion(id: number, calificacion: number) {
+    return this.http.patch<Foto>(`${this.url}/${id}`, { calificacion });
+  }
+
   eliminar(id: number) {
     return this.http.delete<void>(`${this.url}/${id}`);
   }

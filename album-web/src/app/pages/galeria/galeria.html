@@ -1,4 +1,4 @@
-<form class="input-group mb-3" (ngSubmit)="cargar()">
+<form class="input-group mb-3" (ngSubmit)="buscar()">
   <input class="form-control" name="busqueda" placeholder="Buscar por título..." [(ngModel)]="busqueda" />
   <button class="btn btn-outline-primary">Buscar</button>
 </form>
@@ -6,7 +6,18 @@
 @if (cargando()) {
   <p>Cargando fotos...</p>
 } @else {
-  <p class="text-muted">{{ total() }} fotos encontradas</p>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted">{{ total() }} fotos encontradas — Página {{ page() }} de {{ totalPaginas() }}</span>
+    <div class="btn-group">
+      <button class="btn btn-outline-secondary btn-sm" [disabled]="page() <= 1" (click)="cambiarPagina(-1)">
+        ← Anterior
+      </button>
+      <button class="btn btn-outline-secondary btn-sm" [disabled]="page() >= totalPaginas()" (click)="cambiarPagina(1)">
+        Siguiente →
+      </button>
+    </div>
+  </div>
+
   <div class="row g-3">
     @for (foto of fotos(); track foto.id) {
       <div class="col-sm-6 col-lg-3">
@@ -16,6 +27,28 @@
             <h3 class="h6">{{ foto.titulo }} ⭐ {{ foto.calificacion }}</h3>
             @for (e of foto.etiquetas; track e.id) {
               <span class="badge text-bg-secondary me-1">{{ e.texto }}</span>
+            }
+
+            @if (auth.autenticado()) {
+              <div class="input-group input-group-sm mt-3">
+                <span class="input-group-text">⭐</span>
+                <input
+                  #inputCalif
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="5"
+                  class="form-control"
+                  [value]="foto.calificacion"
+                />
+                <button
+                  class="btn btn-outline-primary"
+                  type="button"
+                  (click)="cambiarCalificacion(foto, inputCalif.value)"
+                >
+                  Guardar
+                </button>
+              </div>
             }
           </div>
           @if (auth.autenticado()) {

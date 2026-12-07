@@ -6,6 +6,7 @@
         <a class="btn btn-success btn-sm" routerLink="/fotos/nueva">+ Nueva foto</a>
         <button class="btn btn-outline-light btn-sm" (click)="auth.logout()">Salir</button>
       } @else {
+        <a class="btn btn-outline-light btn-sm" routerLink="/registro">Registrarse</a>
         <a class="btn btn-primary btn-sm" routerLink="/login">Ingresar</a>
       }
     </div>
