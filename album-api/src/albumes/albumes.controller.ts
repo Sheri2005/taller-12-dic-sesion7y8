@@ -10,11 +10,13 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { Public } from '../auth/decorators.js';
 import { AlbumesService } from './albumes.service.js';
 import { CreateAlbumDto } from './dto/create-album.dto.js';
 import { UpdateAlbumDto } from './dto/update-album.dto.js';
 
+@ApiTags('albumes')
 @Public()
 @Controller('albumes')
 export class AlbumesController {

@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Post,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
 import { AuthService } from './auth.service.js';
 import { Public } from './decorators.js';
@@ -16,6 +17,7 @@ import {
   UsuarioActual,
 } from './usuario-actual.decorator.js';
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -36,6 +38,7 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
+  @ApiBearerAuth()
   @Get('perfil')
   perfil(@UsuarioActual() usuario: PayloadUsuario) {
     return this.usuariosService.findById(usuario.sub);
